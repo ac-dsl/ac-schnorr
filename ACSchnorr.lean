@@ -10,6 +10,7 @@
 | `ACSchnorr.Specs` | the discrete logarithm as an assumption |
 | `ACSchnorr.VCVio.RandomOracle` | the random oracle's table: it only grows, and fixes what it has answered |
 | `ACSchnorr.VCVio.Unforgeable` | telling `SIGREAL` from `SIGIDEAL` is forging Schnorr in VCVio's EUF-CMA experiment |
+| `ACSchnorr.VCVio.Games` | the generated `SIGREAL`, `SIGIDEAL` are the flagged games, in distribution |
 -/
 import ACSchnorr.Specs
-import ACSchnorr.VCVio.Unforgeable
+import ACSchnorr.VCVio.Games
