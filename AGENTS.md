@@ -53,9 +53,18 @@ leave 28 bits. Tightening either (per-port budgets; a tighter `par` overhead) ra
 
 ## Pending
 
-- **The claims themselves**: `sig_scheme_secure` (a simulation on generated systems) and
-  `authenticate_secure` (perfect, with the simulator's list bookkeeping). Until proved, they are
-  hypotheses of `sign_then_verify_secure.strength`; `#budget` lists them as open.
+- **The claims themselves**: `sig_scheme_secure` and `authenticate_secure`. Until proved, they are
+  hypotheses of `sign_then_verify_secure.strength`; `#budget` lists them as open. **Deferred
+  (2026-10-24) to ac-lang's fast-proofs Phase 3** (`../ac-lang/plans/fast-proofs.md`: fused worlds
+  and `proof c by coupling κ`), which replaces the flat-copy technique ac-otp used at ~5× the hand
+  cost. What each needs:
+  - `sig_scheme_secure`, security: `SIGREAL ; rho ≈` the real world (a deterministic coupling
+    forgetting `signed`; signing `using ro` against `RO` is signing `using table` — one lemma,
+    `runE` of `Eff.route` against `RO` is `Eff.lazy`, by induction on the code), and
+    `SIGIDEAL ; rho ≈` the ideal world (`SIG` with `sim`: the identity coupling); then
+    `dist_reindex`, with equality. Availability: the same with `rhoA` and the blockers.
+  - `authenticate_secure` (error 0): a coupling up to an invariant — `sim`'s `shown` list is the
+    wire's contents, its keys and table `SIG`'s — as AC_DSL's `Authenticate.lean` (654 lines).
 - `dlogBest` against the spec's own `dlog` assumption (`eps_dlog` at the reduction's distinguisher,
   as AC_Schnorr's `eps_dlog_eq`): it is defined from VCVio's `dlogExp`, equivalent but not linked.
 - `duplex`, `fleet` (F3).
