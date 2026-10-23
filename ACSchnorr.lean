@@ -11,6 +11,7 @@
 | `ACSchnorr.VCVio.RandomOracle` | the random oracle's table: it only grows, and fixes what it has answered |
 | `ACSchnorr.VCVio.Unforgeable` | telling `SIGREAL` from `SIGIDEAL` is forging Schnorr in VCVio's EUF-CMA experiment |
 | `ACSchnorr.VCVio.Games` | the generated `SIGREAL`, `SIGIDEAL` are the flagged games, in distribution |
+| `ACSchnorr.Strength` | `euf` discharged in `vcvQueries` (Pointcheval–Stern); the channel in bits, under the Pollard-rho conjecture |
 -/
 import ACSchnorr.Specs
-import ACSchnorr.VCVio.Games
+import ACSchnorr.Strength

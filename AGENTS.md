@@ -26,20 +26,39 @@ with ac-lang's `@[conjecture]` and enters only the display.
 
 ## State
 
-- `ACSchnorr/Lib/*`, `ACSchnorr/Algorithms.lean`, `ACSchnorr/Specs.lean`: the library and the DLog
-  pair, elaborated; `sign_then_verify_secure`'s pipeline builds. `#strength … in vcvQueries` owes
-  only the bound on `euf` (overhead `4 * b`).
-- `ACSchnorr/VCVio/RandomOracle.lean`, `ACSchnorr/VCVio/Unforgeable.lean`: AC_DSL's
-  unforgeability argument, ported: the flagged games over `SIGREAL`'s interface, identical until
-  bad, the forger, and `adv_le_forger` (the flagged games' advantage is at most the forger's
-  EUF-CMA advantage for VCVio's `Schnorr.signature` in `FiatShamir.runtime`).
+**The headline holds** (2026-10-24): `ACSchnorr/Strength.lean` declares
+`sign_then_verify_secure.strength` (an `AC.ConstructsAgainst` against `vcvQueries`' classes; the two
+steps' claims are its hypotheses until proved) and freezes, with `#guard_msgs`:
+
+    #strength sign_then_verify_secure in vcvQueries at b := 2 ^ 64, Fintype.card := 2 ^ 256
+      security  b ↦ 4b·8b/|F| + (4b+1)/|F| + √((4b+1)·dlogBest (4b))
+      under conjecture dlogBest by pollardRho …
+      at b = 2^64: security 2^-28 (28 bits)        (2^30 queries: 2^-79)
+
+Standard axioms throughout. The chain, every step a theorem:
+- `ACSchnorr/Lib/*`, `Algorithms`, `Specs`: the library over Schnorr's setting and the DLog pair.
+- `VCVio/Games.lean` (hop 1): the generated `SIGREAL`/`SIGIDEAL` are AC_DSL's flagged games, in
+  distribution (ac-lang's `Map` is VCVio's `QueryCache`, filled by the same uniform draw).
+- `VCVio/Unforgeable.lean` (hops 2–3, ported from AC_DSL): identical until bad; the forger; the
+  forger world *is* VCVio's EUF-CMA experiment for `Schnorr.signature` in `FiatShamir.runtime`
+  (`adv_le_forger`); the forger asks at most `q` signing and `q` hash queries (`forger_queryBound`).
+- `Strength.lean`: Pointcheval–Stern (`Schnorr.signature_euf_cma`) solved in reals
+  (`advantage_le`); `dlogBest q`, the reduction's best DLog advantage within `q`, *defined*
+  (a supremum); `euf_vcv`, the discharge; `pollardRho`, the `@[conjecture]` estimate
+  `(2q+2)²/|F|` — display only.
+
+The factor `4` in `4 * b` is ac-lang's coarse `par` overhead (alice and bob ask 2 each; `par`
+multiplies), and Pointcheval–Stern's square root is the textbook loss: both are why 2^64 queries
+leave 28 bits. Tightening either (per-port budgets; a tighter `par` overhead) raises the figure.
 
 ## Pending
 
-- Hop 1: the generated `SIGREAL`/`SIGIDEAL` are the flagged games in distribution.
-- The forger's query bounds; Pointcheval–Stern (`Schnorr.signature_euf_cma`); the discharge of `euf`
-  in `vcvQueries`; the conjecture; the frozen `#strength` with bits.
-- Proofs of the claims themselves (`sig_scheme_secure`, `authenticate_secure`).
+- **The claims themselves**: `sig_scheme_secure` (a simulation on generated systems) and
+  `authenticate_secure` (perfect, with the simulator's list bookkeeping). Until proved, they are
+  hypotheses of `sign_then_verify_secure.strength`; `#budget` lists them as open.
+- `dlogBest` against the spec's own `dlog` assumption (`eps_dlog` at the reduction's distinguisher,
+  as AC_Schnorr's `eps_dlog_eq`): it is defined from VCVio's `dlogExp`, equivalent but not linked.
+- `duplex`, `fleet` (F3).
 
 ## Findings (routed as noted)
 
@@ -57,6 +76,17 @@ with ac-lang's `@[conjecture]` and enters only the display.
   `presWithin_toConv` (fact search in name order); now a structure.
 - **F6 (ac-lang, open)**: generated pipeline proofs take the scheme setting's unused instances
   (`linter.unusedSectionVars`).
+- **F7 (ac-lang, fixed in `2d3de49`)**: a discharge of an assumption with parameters was always
+  rejected ("about other resources"); `#strength … at` could not evaluate a bound mentioning the
+  claim's parameters, `max` (overheads), or a fixed constant or conjecture inside a definition.
+- **F8 (ac-lang, open)**: a discharge whose instance argument the claim's context cannot supply
+  (here `[DecidableEq F]`) is accepted with the instance left a metavariable, and the figure is
+  silently "not a number"; it should be rejected or owed, by name. Worked around by stating the
+  discharge without it.
+- **F9 (ac-lang, open, cosmetic)**: `bitsOf` rounds the exponent but floors the bits:
+  "2^-79 (78 bits)" for 2^-78.99.
+- **F10 (VCVio)**: VCVio's identical-until-bad needs the program and the simulation in one uniform
+  spec; games answering an interface need the ported version (`ACClassical.VCVio.Game`).
 
 ## Checking work
 

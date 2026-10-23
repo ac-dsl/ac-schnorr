@@ -439,4 +439,70 @@ theorem adv_le_forger (D : Dist (qspec (GI F G M))) :
   rw [SignatureAlg.unforgeableAdv.advantage, unforgeableExp_forger]
   exact flag_le_check g D
 
+
+/-! ## The forger's queries -/
+
+omit [Inhabited M] in
+/-- A program never asked a `p`-query is `p`-bounded by zero. -/
+theorem isQueryBoundP_zero_of_forall_not {ι α : Type} {spec : OracleSpec ι}
+    (oa : OracleComp spec α) (p : ι → Prop) [DecidablePred p] (h : ∀ t, ¬ p t) :
+    oa.IsQueryBoundP p 0 := by
+  induction oa using OracleComp.inductionOn with
+  | pure x => trivial
+  | query_bind t k ih =>
+    rw [isQueryBoundP_query_bind_iff]
+    exact ⟨Or.inl (h t), fun u => by simpa [h t] using ih u⟩
+
+/-- **The forger's queries are bounded** by the distinguisher's: at most one signing query and
+one hash query per question it asks, none per coin. -/
+theorem forger_queryBound (D : Dist (qspec (GI F G M))) (q : ℕ) (hD : D.IsQueryBoundP isAsk q)
+    (pk : G) :
+    FiatShamir.signHashQueryBound (M := M) (Commit := G) (Chal := F) (S' := G × F)
+      (oa := (forger g D).main pk) q q := by
+  have hvfS : ∀ m s, (simulateQ (advHash (F := F) (G := G) (M := M)) (vf g pk m s)).IsQueryBoundP
+      (· matches .inr _) 0 :=
+    fun m s => IsQueryBoundP.simulateQ_of_step
+      (isQueryBoundP_zero_of_forall_not _ (fun _ => False) fun _ h => h)
+      (fun _ h => h.elim) (fun t _ => by simp)
+  have hvfH : ∀ m s, (simulateQ (advHash (F := F) (G := G) (M := M)) (vf g pk m s)).IsQueryBoundP
+      (· matches .inl (.inr _)) 1 := by
+    intro m s
+    refine IsQueryBoundP.simulateQ_of_step (p := fun _ => True) ?_ (fun t _ => by simp)
+      (fun _ h => (h trivial).elim)
+    simp [vf]
+  simp only [forger, FiatShamir.signHashQueryBound]
+  constructor
+  · refine (isQueryBoundP_bind (IsQueryBoundP.simulateQ_run_of_step hD ?_ ?_ _)
+      fun _ _ => isQueryBoundP_pure _ _ 0).mono (by simp)
+    · intro t ht st
+      rcases t with t | ⟨(_ | _ | _ | _) | e, x⟩
+      · simp [isAsk] at ht
+      · simp [forgerH]
+      · obtain ⟨⟨l, r⟩, b⟩ := st
+        cases b <;> simp [forgerH, StateT.run_lift, isQueryBoundP_map_iff]
+      · obtain ⟨m, s⟩ := x
+        simp [forgerH, StateT.run_lift, isQueryBoundP_map_iff]
+        exact (hvfS m s).mono (Nat.zero_le _)
+      · simp [forgerH, StateT.run_lift]
+      · exact nomatch e
+    · intro t ht st
+      rcases t with t | ⟨(_ | _ | _ | _) | e, x⟩ <;> simp [isAsk] at ht
+      simp [forgerH, StateT.run_lift]
+  · refine (isQueryBoundP_bind (IsQueryBoundP.simulateQ_run_of_step hD ?_ ?_ _)
+      fun _ _ => isQueryBoundP_pure _ _ 0).mono (by simp)
+    · intro t ht st
+      rcases t with t | ⟨(_ | _ | _ | _) | e, x⟩
+      · simp [isAsk] at ht
+      · simp [forgerH]
+      · obtain ⟨⟨l, r⟩, b⟩ := st
+        cases b <;> simp [forgerH, StateT.run_lift, isQueryBoundP_map_iff]
+      · obtain ⟨m, s⟩ := x
+        simp [forgerH, StateT.run_lift, isQueryBoundP_map_iff]
+        exact hvfH m s
+      · simp [forgerH, StateT.run_lift]
+      · exact nomatch e
+    · intro t ht st
+      rcases t with t | ⟨(_ | _ | _ | _) | e, x⟩ <;> simp [isAsk] at ht
+      simp [forgerH, StateT.run_lift]
+
 end ACSchnorr.EUF
