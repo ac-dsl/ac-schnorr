@@ -18,6 +18,7 @@ the reduction's work — about twice the forger's queries — succeeds with prob
 `(2q + 2)² / |F|`. That estimate enters only the display (`@[conjecture]`).
 -/
 import ACSchnorr.VCVio.Games
+import ACSchnorr.Proofs.SigScheme
 import ACClassical.VCVio
 
 open OracleSpec OracleComp ACClassical.VCVio ACSchnorr.ROM ACLang AcSpec
@@ -253,6 +254,25 @@ info: strength of sign_then_verify_secure
 -/
 #guard_msgs in
 #strength sign_then_verify_secure in vcvQueries at b := 2 ^ 30, Fintype.card := 2 ^ 256
+
+-- What is proved: the first step (`Proofs/SigScheme.lean`); the second is open, so it stays a
+-- hypothesis of the strength above.
+/--
+info: budget of sign_then_verify_secure
+  steps
+    sig_scheme_secure     D ↦ eps F G M (D ↩ sig_scheme_secure.rho F G M), available within D ↦ eps F G M (D ↩ sig_scheme_secure.rhoA F G M)   [euf]   proved   sig_scheme_holds
+    authenticate_secure   exact                                                                                                                        open
+  total
+    security      D ↦ eps F G M (D ↩ (authenticate F G M ‖ id) ↩ (WIRE (M ×
+     G × F) ; id ‖ id) ↩ sig_scheme_secure.rho F G M) + 0
+    availability  D ↦ eps F G M (D ↩ (authenticate F G M ‖ id) ↩ (id ‖ authenticate_secure.zeta F G M) ↩ (WIRE (M ×
+     G × F) ; id ‖ id ; id ‖ relay (M × G × F)) ↩ sig_scheme_secure.rhoA F G M) + 0
+  1 assumption over 2 steps; 1 of 2 proved; no side condition
+  assumptions
+    euf   eps   Lib.Signature   discharged by euf_vcv
+-/
+#guard_msgs in
+#budget sign_then_verify_secure
 
 /-- info: 'ACSchnorr.euf_vcv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in

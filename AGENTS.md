@@ -42,6 +42,14 @@ Standard axioms throughout. The chain, every step a theorem:
 - `VCVio/Unforgeable.lean` (hops 2–3, ported from AC_DSL): identical until bad; the forger; the
   forger world *is* VCVio's EUF-CMA experiment for `Schnorr.signature` in `FiatShamir.runtime`
   (`adv_le_forger`); the forger asks at most `q` signing and `q` hash queries (`forger_queryBound`).
+- `Proofs/SigScheme.lean`: **`sig_scheme_secure` proved** (`sig_scheme_holds`, 2026-10-24; 105k
+  heartbeats): four world equivalences by ac-classical's `couple`. The ideal sides are the identity
+  coupling; the real sides forget `SIGREAL`'s `signed` list, and signing `using ro` against `RO`
+  is signing `using table` step by step (`RO.handler.eq_def`, a `split` on the table lookup,
+  `map_insert_self`). For that the algorithms are written with `Eff`'s constructors: `do` code
+  elaborates to `bind`/`<$>`, which `Eff.lazy`/`Eff.route` do not compute through (`simp` with
+  `map_eq_bind_pure_comp` loops). `sign_then_verify_of_authenticate`: the channel from the second
+  step alone.
 - `Strength.lean`: Pointcheval–Stern (`Schnorr.signature_euf_cma`) solved in reals
   (`advantage_le`); `dlogBest q`, the reduction's best DLog advantage within `q`, *defined*
   (a supremum); `euf_vcv`, the discharge; `pollardRho`, the `@[conjecture]` estimate
@@ -53,18 +61,13 @@ leave 28 bits. Tightening either (per-port budgets; a tighter `par` overhead) ra
 
 ## Pending
 
-- **The claims themselves**: `sig_scheme_secure` and `authenticate_secure`. Until proved, they are
-  hypotheses of `sign_then_verify_secure.strength`; `#budget` lists them as open. **Deferred
-  (2026-10-24) to ac-lang's fast-proofs Phase 3** (`../ac-lang/plans/fast-proofs.md`: fused worlds
-  and `proof c by coupling κ`), which replaces the flat-copy technique ac-otp used at ~5× the hand
-  cost. What each needs:
-  - `sig_scheme_secure`, security: `SIGREAL ; rho ≈` the real world (a deterministic coupling
-    forgetting `signed`; signing `using ro` against `RO` is signing `using table` — one lemma,
-    `runE` of `Eff.route` against `RO` is `Eff.lazy`, by induction on the code), and
-    `SIGIDEAL ; rho ≈` the ideal world (`SIG` with `sim`: the identity coupling); then
-    `dist_reindex`, with equality. Availability: the same with `rhoA` and the blockers.
-  - `authenticate_secure` (error 0): a coupling up to an invariant — `sim`'s `shown` list is the
-    wire's contents, its keys and table `SIG`'s — as AC_DSL's `Authenticate.lean` (654 lines).
+- **`authenticate_secure`** (error 0), the second step: until proved, a hypothesis of
+  `sign_then_verify_secure.strength` (`#budget`, frozen in `Strength.lean`: 1 of 2 proved). It is a
+  coupling up to an invariant, not a deterministic one: `sim` signs eagerly (when the wire is read)
+  what the real world signed when it was sent, with its own keys and table, so `sim`'s `shown` list
+  is the wire's contents and its keys and table are `SIG`'s — the draws of the two signings must be
+  matched in the coupling (lazy sampling), as AC_DSL's `Authenticate.lean` (654 lines). `couple κ up
+  to ν` (ac-classical) is the tool; the invariant is the work.
 - `dlogBest` against the spec's own `dlog` assumption (`eps_dlog` at the reduction's distinguisher,
   as AC_Schnorr's `eps_dlog_eq`): it is defined from VCVio's `dlogExp`, equivalent but not linked.
 - `duplex`, `fleet` (F3).
@@ -96,6 +99,11 @@ leave 28 bits. Tightening either (per-port budgets; a tighter `par` overhead) ra
   "2^-79 (78 bits)" for 2^-78.99.
 - **F10 (VCVio)**: VCVio's identical-until-bad needs the program and the simulation in one uniform
   spec; games answering an interface need the ported version (`ACClassical.VCVio.Game`).
+- **F11 (ac-lang, open)**: `Eff.lazy`/`Eff.route` compute only on `Eff`'s constructors, and on
+  the monad's `pure` only by `rfl` lemmas (`lazy_pure_monad`, `route_pure_monad`, here). Algorithms
+  written with `do` (`bind`, `<$>`) block the couplings' `fused_step`; ac-lang should have `@[simp]`
+  `lazy_bind`/`route_bind` (or `do` code that elaborates to constructors), and these two `pure`
+  lemmas, so that `do` algorithms work as written.
 
 ## Checking work
 
