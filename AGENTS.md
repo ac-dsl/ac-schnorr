@@ -26,9 +26,10 @@ with ac-lang's `@[conjecture]` and enters only the display.
 
 ## State
 
-**The headline holds** (2026-10-24): `ACSchnorr/Strength.lean` declares
-`sign_then_verify_secure.strength` (an `AC.ConstructsAgainst` against `vcvQueries`' classes; the two
-steps' claims are its hypotheses until proved) and freezes, with `#guard_msgs`:
+**The headline holds, unconditionally** (2026-10-24): `ACSchnorr/Strength.lean` proves
+`sign_then_verify_strong`, an `AC.ConstructsAgainst` against `vcvQueries`' classes with no
+hypothesis (both steps proved, `euf` discharged; `#budget`: 2 of 2 proved), and freezes, with
+`#guard_msgs`:
 
     #strength sign_then_verify_secure in vcvQueries at b := 2 ^ 64, Fintype.card := 2 ^ 256
       security  b ↦ 4b·8b/|F| + (4b+1)/|F| + √((4b+1)·dlogBest (4b))
@@ -48,12 +49,23 @@ Standard axioms throughout. The chain, every step a theorem:
   is signing `using table` step by step (`RO.handler.eq_def`, a `split` on the table lookup,
   `map_insert_self`). For that the algorithms are written with `Eff`'s constructors: `do` code
   elaborates to `bind`/`<$>`, which `Eff.lazy`/`Eff.route` do not compute through (`simp` with
-  `map_eq_bind_pure_comp` loops). `sign_then_verify_of_authenticate`: the channel from the second
-  step alone.
+  `map_eq_bind_pure_comp` loops).
+- `Proofs/Lazy.lean`: **lazy sampling commutes** (`comm_lazy`): two programs against one lazily
+  filled table give the same results and table in either order; by induction from two questions
+  commuting. With `lazy_bind`, `lazy_map`, `lazy_pure` (F11) and `toPMF_interp_lazy` (oracle code
+  run by any handler is the same computation).
+- `Proofs/Authenticate.lean`: **`authenticate_secure` proved** (`authenticate_holds`, 2026-10-24).
+  Availability: `couple_inv` (ac-classical) on an invariant (every pair on the wire verifies against
+  the table, Bob's inbox holds wire pairs), 192k heartbeats (129k of them the tactic: nine
+  components fused). Security: AC_DSL's two hybrids through `MID`, an ac-lang resource relabelled
+  onto the worlds' face (`midR`): the real world is `MID` with the pending verdicts drawn (`κR`,
+  65k), the ideal world `MID` with the unshown signatures drawn (`κI` on `|shown| ≤ |sent|`, 54k);
+  every step is `comm_lazy_apply` or computation. ~400 lines with the invariant lemmas (AC_DSL: 654).
+  `sign_then_verify_holds`: the channel's statement.
 - `Strength.lean`: Pointcheval–Stern (`Schnorr.signature_euf_cma`) solved in reals
   (`advantage_le`); `dlogBest q`, the reduction's best DLog advantage within `q`, *defined*
   (a supremum); `euf_vcv`, the discharge; `pollardRho`, the `@[conjecture]` estimate
-  `(2q+2)²/|F|` — display only.
+  `(2q+2)²/|F|` — display only; `sign_then_verify_strong`, the strength with the statement proved.
 
 The factor `4` in `4 * b` is ac-lang's coarse `par` overhead (alice and bob ask 2 each; `par`
 multiplies), and Pointcheval–Stern's square root is the textbook loss: both are why 2^64 queries
@@ -61,13 +73,6 @@ leave 28 bits. Tightening either (per-port budgets; a tighter `par` overhead) ra
 
 ## Pending
 
-- **`authenticate_secure`** (error 0), the second step: until proved, a hypothesis of
-  `sign_then_verify_secure.strength` (`#budget`, frozen in `Strength.lean`: 1 of 2 proved). It is a
-  coupling up to an invariant, not a deterministic one: `sim` signs eagerly (when the wire is read)
-  what the real world signed when it was sent, with its own keys and table, so `sim`'s `shown` list
-  is the wire's contents and its keys and table are `SIG`'s — the draws of the two signings must be
-  matched in the coupling (lazy sampling), as AC_DSL's `Authenticate.lean` (654 lines). `couple κ up
-  to ν` (ac-classical) is the tool; the invariant is the work.
 - `dlogBest` against the spec's own `dlog` assumption (`eps_dlog` at the reduction's distinguisher,
   as AC_Schnorr's `eps_dlog_eq`): it is defined from VCVio's `dlogExp`, equivalent but not linked.
 - `duplex`, `fleet` (F3).
@@ -99,11 +104,23 @@ leave 28 bits. Tightening either (per-port budgets; a tighter `par` overhead) ra
   "2^-79 (78 bits)" for 2^-78.99.
 - **F10 (VCVio)**: VCVio's identical-until-bad needs the program and the simulation in one uniform
   spec; games answering an interface need the ported version (`ACClassical.VCVio.Game`).
+- **F12 (ac-classical, open)**: `split_state` splits only non-recursive registers, so a step that
+  branches on a list (an inbox) is left stuck and split by hand (`rcases ib with _ | ⟨p, ib⟩`).
+- **F13 (ac-lang/ac-classical, open)**: lemmas about oracle code stated with the `CanHold` instances
+  fixed (`CIface.oracle (C := KlPMF) D R` elaborated in the lemma) do not fire under `simp` on
+  generated code, whose instances come by another path; `rw` (instance transparency) does. The
+  lemmas in `Proofs/Lazy.lean` take the instances as variables. Same class as ac-otp's L4?
+- **F14 (ac-classical, performance)**: `couple_inv` on the blocked availability world (SIG, WIRE,
+  alice, bob, idle_sig, relay, zeta, CHANNEL, quiet) costs 129k heartbeats before any port is
+  proved; with the ports, 192k of the 200k default. The step obligations recompute the code for
+  the invariant and for the equation.
+- **F15 (ac-lang, cosmetic)**: `resource` and `strength` commands take no docstring.
 - **F11 (ac-lang, open)**: `Eff.lazy`/`Eff.route` compute only on `Eff`'s constructors, and on
   the monad's `pure` only by `rfl` lemmas (`lazy_pure_monad`, `route_pure_monad`, here). Algorithms
   written with `do` (`bind`, `<$>`) block the couplings' `fused_step`; ac-lang should have `@[simp]`
   `lazy_bind`/`route_bind` (or `do` code that elaborates to constructors), and these two `pure`
-  lemmas, so that `do` algorithms work as written.
+  lemmas, so that `do` algorithms work as written. (`lazy_bind`, `lazy_map`, `lazy_pure`, for any
+  inside interface, are now in `Proofs/Lazy.lean`: candidates to move.)
 
 ## Checking work
 

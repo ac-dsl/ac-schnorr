@@ -93,11 +93,6 @@ theorem sig_scheme_holds : sig_scheme_secure.statement F G M g := by
       · simp [PMF.map, Function.comp_def]
       sig_lazy
 
-/-- **The channel, from the second step alone**: the first is proved. -/
-theorem sign_then_verify_of_authenticate [DecidableEq F]
-    (h : authenticate_secure.statement F G M g) : sign_then_verify_secure.statement F G M g :=
-  sign_then_verify_secure.proof F G M g (sig_scheme_holds F G M g) h
-
 /-- info: 'ACSchnorr.sig_scheme_holds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms sig_scheme_holds

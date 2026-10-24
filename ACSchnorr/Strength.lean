@@ -18,7 +18,7 @@ the reduction's work — about twice the forger's queries — succeeds with prob
 `(2q + 2)² / |F|`. That estimate enters only the display (`@[conjecture]`).
 -/
 import ACSchnorr.VCVio.Games
-import ACSchnorr.Proofs.SigScheme
+import ACSchnorr.Proofs.Authenticate
 import ACClassical.VCVio
 
 open OracleSpec OracleComp ACClassical.VCVio ACSchnorr.ROM ACLang AcSpec
@@ -225,8 +225,8 @@ namespace ACSchnorr
 open AcSpec
 
 -- The channel's strength in the VCVio queries model, as a theorem: an `AC.ConstructsAgainst`
--- against the distinguishers within `b`, at the bound above (the steps' claims are its hypotheses
--- until they are proved).
+-- against the distinguishers within `b`, at the bound above, from the channel's statement (proved:
+-- `sign_then_verify_holds`, so `sign_then_verify_strong` below holds outright).
 strength sign_then_verify_secure in vcvQueries
 
 /--
@@ -255,24 +255,37 @@ info: strength of sign_then_verify_secure
 #guard_msgs in
 #strength sign_then_verify_secure in vcvQueries at b := 2 ^ 30, Fintype.card := 2 ^ 256
 
--- What is proved: the first step (`Proofs/SigScheme.lean`); the second is open, so it stays a
--- hypothesis of the strength above.
+-- Both steps are proved (`Proofs/SigScheme.lean`, `Proofs/Authenticate.lean`).
 /--
 info: budget of sign_then_verify_secure
   steps
     sig_scheme_secure     D ↦ eps F G M (D ↩ sig_scheme_secure.rho F G M), available within D ↦ eps F G M (D ↩ sig_scheme_secure.rhoA F G M)   [euf]   proved   sig_scheme_holds
-    authenticate_secure   exact                                                                                                                        open
+    authenticate_secure   exact                                                                                                                        proved   authenticate_holds
   total
     security      D ↦ eps F G M (D ↩ (authenticate F G M ‖ id) ↩ (WIRE (M ×
      G × F) ; id ‖ id) ↩ sig_scheme_secure.rho F G M) + 0
     availability  D ↦ eps F G M (D ↩ (authenticate F G M ‖ id) ↩ (id ‖ authenticate_secure.zeta F G M) ↩ (WIRE (M ×
      G × F) ; id ‖ id ; id ‖ relay (M × G × F)) ↩ sig_scheme_secure.rhoA F G M) + 0
-  1 assumption over 2 steps; 1 of 2 proved; no side condition
+  1 assumption over 2 steps; 2 of 2 proved; no side condition
   assumptions
     euf   eps   Lib.Signature   discharged by euf_vcv
 -/
 #guard_msgs in
 #budget sign_then_verify_secure
+
+/-- **Schnorr's channel, in the VCVio queries model**: against the distinguishers asking at most `b`
+questions, it builds the authenticated channel with the error `#strength` shows. A theorem with
+no hypothesis: the steps are proved, `euf` discharged. -/
+theorem sign_then_verify_strong (F G M : Type) [Field F] [Fintype F] [DecidableEq F] [AddCommGroup G]
+    [Module F G] [DecidableEq G] [DecidableEq M] (g : G) :
+    type_of% (sign_then_verify_secure.strength F G M g (sign_then_verify_holds F G M g)) :=
+  sign_then_verify_secure.strength F G M g (sign_then_verify_holds F G M g)
+
+/--
+info: 'ACSchnorr.sign_then_verify_strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms sign_then_verify_strong
 
 /-- info: 'ACSchnorr.euf_vcv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
