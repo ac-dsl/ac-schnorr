@@ -43,8 +43,8 @@ Standard axioms throughout. The chain, every step a theorem:
 - `VCVio/Unforgeable.lean` (hops 2–3, ported from AC_DSL): identical until bad; the forger; the
   forger world *is* VCVio's EUF-CMA experiment for `Schnorr.signature` in `FiatShamir.runtime`
   (`adv_le_forger`); the forger asks at most `q` signing and `q` hash queries (`forger_queryBound`).
-- `Proofs/SigScheme.lean`: **`sig_scheme_secure` proved** (`sig_scheme_holds`, 2026-10-24; 105k
-  heartbeats): four world equivalences by ac-classical's `couple`. The ideal sides are the identity
+- `Proofs/SigScheme.lean`: **`sig_scheme_secure` proved** (`sig_scheme_holds`, 2026-10-24; 85.6k
+  heartbeats, was 105k): four world equivalences by ac-classical's `couple`. The ideal sides are the identity
   coupling; the real sides forget `SIGREAL`'s `signed` list, and signing `using ro` against `RO`
   is signing `using table` step by step (`RO.handler.eq_def`, a `split` on the table lookup,
   `map_insert_self`). For that the algorithms are written with `Eff`'s constructors: `do` code
@@ -56,8 +56,8 @@ Standard axioms throughout. The chain, every step a theorem:
   run by any handler is the same computation).
 - `Proofs/Authenticate.lean`: **`authenticate_secure` proved** (`authenticate_holds`, 2026-10-24).
   Availability: `couple_inv` (ac-classical) on an invariant (every pair on the wire verifies against
-  the table, Bob's inbox holds wire pairs), 192k heartbeats (129k of them the tactic: nine
-  components fused). Security: AC_DSL's two hybrids through `MID`, an ac-lang resource relabelled
+  the table, Bob's inbox holds wire pairs), 135k heartbeats (was 192k; ~50k of it `init_inv`'s default
+  `simp` on the key generation, ~72k the bullets below; `real_mid` 65k -> 46k, `ideal_mid` 54k -> 47k). Security: AC_DSL's two hybrids through `MID`, an ac-lang resource relabelled
   onto the worlds' face (`midR`): the real world is `MID` with the pending verdicts drawn (`κR`,
   65k), the ideal world `MID` with the unshown signatures drawn (`κI` on `|shown| ≤ |sent|`, 54k);
   every step is `comm_lazy_apply` or computation. ~400 lines with the invariant lemmas (AC_DSL: 654).
@@ -110,10 +110,12 @@ leave 28 bits. Tightening either (per-port budgets; a tighter `par` overhead) ra
   fixed (`CIface.oracle (C := KlPMF) D R` elaborated in the lemma) do not fire under `simp` on
   generated code, whose instances come by another path; `rw` (instance transparency) does. The
   lemmas in `Proofs/Lazy.lean` take the instances as variables. Same class as ac-otp's L4?
-- **F14 (ac-classical, performance)**: `couple_inv` on the blocked availability world (SIG, WIRE,
-  alice, bob, idle_sig, relay, zeta, CHANNEL, quiet) costs 129k heartbeats before any port is
-  proved; with the ports, 192k of the 200k default. The step obligations recompute the code for
-  the invariant and for the equation.
+- **F14 (ac-classical, performance, mitigated 2026-10-31)**: `couple_inv` on the blocked availability
+  world (SIG, WIRE, alice, bob, idle_sig, relay, zeta, CHANNEL, quiet) cost 129k heartbeats before any
+  port was proved, 192k in all. Now 135k: `split_state` searches each subterm once, the two step
+  obligations are computed once, `fuse_q` abstracts its line's proofs (`../ac-lang/plans/cheap-proofs.md`).
+  Left: `init_inv`'s `simp` (~50k, mathematics: a targeted-lemma proof of that bullet would cut it) and the
+  bullets.
 - **F15 (ac-lang, cosmetic)**: `resource` and `strength` commands take no docstring.
 - **F11 (ac-lang, open)**: `Eff.lazy`/`Eff.route` compute only on `Eff`'s constructors, and on
   the monad's `pure` only by `rfl` lemmas (`lazy_pure_monad`, `route_pure_monad`, here). Algorithms
@@ -126,3 +128,4 @@ leave 28 bits. Tightening either (per-port budgets; a tighter `par` overhead) ra
 
 `./build.sh` (exits non-zero on failure). Add this repo to `../ac-core/scripts/stack.sh` (approved
 in the plan of 2026-10-23).
+Build only through `build.sh` (diagnostics only, at most 80 lines): never raw `lake build`, whose full log floods the context. A one-file check (`lake env lean F.lean`) goes through `2>&1 | head -40`.
