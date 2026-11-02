@@ -75,7 +75,6 @@ leave 28 bits. Tightening either (per-port budgets; a tighter `par` overhead) ra
 
 - `dlogBest` against the spec's own `dlog` assumption (`eps_dlog` at the reduction's distinguisher,
   as AC_Schnorr's `eps_dlog_eq`): it is defined from VCVio's `dlogExp`, equivalent but not linked.
-- `duplex`, `fleet` (F3).
 
 ## Findings (routed as noted)
 
@@ -84,7 +83,7 @@ leave 28 bits. Tightening either (per-port budgets; a tighter `par` overhead) ra
 - **F2 (ac-lang, fixed 2026-11-02, `6ab9197`)**: a reference elaborated where a `scheme` is in use supplies a parameter
   named like one of the scheme's types twice (`RO (D R : Type)`, `CHANNEL (M : Type)`); worked
   around by naming parameters apart (`CHANNEL (Msg)`, now back to `M`).
-- **F3 (ac-lang, fixed in the pipeline elaborator; `duplex`/`fleet` not yet added here)**: `duplex := c || c` and `fleet := c ^ t` over a pipeline claim fail in
+- **F3 (ac-lang, fixed 2026-11-02; `duplex_holds`, `fleet_holds` in `Specs.lean`, standard axioms)**: `duplex := c || c` and `fleet := c ^ t` over a pipeline claim failed in
   the generated proof: at `‖` the composite blockers do not close by `sysq`; at `^`, `pow_comp`
   needs the sealed composite blocker (`sign_then_verify_secure.zeta`) unfolded.
 - **F4 (ac-lang, fixed in `35532e6`)**: certificates failed for handlers that branch on an answer

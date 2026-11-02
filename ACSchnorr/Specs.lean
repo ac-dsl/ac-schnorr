@@ -8,7 +8,7 @@ Everything here is written in ac-lang; nothing here is proved.
    and a wire are an authenticated channel.
 2. `dlog`: the discrete logarithm, as a pair of resources — a guess at the secret scalar is checked,
    or never accepted.
-3. `duplex`, `fleet`: not yet (below).
+3. `duplex`, `fleet`: the channel twice, and `t` times; proved from `sign_then_verify_secure`'s proof.
 
 How strong the channel is, in bits, is `ACSchnorr.Strength`.
 -/
@@ -43,12 +43,30 @@ resource DLOGIDEAL := DLOG with
 -- A search assumption is a pair of resources: telling them apart is finding the logarithm.
 assumption dlog : eps_dlog := DLOG ~[eps_dlog] DLOGIDEAL
 
-/-! ## Composing further: not yet
+/-! ## Composing further
 
-AC_Schnorr also had `duplex := sign_then_verify_secure || sign_then_verify_secure` and
-`fleet := sign_then_verify_secure ^ t`. Both are written as before, and both fail in ac-lang's
-pipeline proof today (`AGENTS.md`, findings): at `‖` the composite blocking converters do not close
-by `sysq`; at `^`, `pow_comp` needs the composite's sealed blocking converter
-(`sign_then_verify_secure.zeta`) unfolded. -/
+The channel twice side by side (`duplex`), and `t` times (`fleet`). A pipeline claim is a step like
+any other, so both are proved from `sign_then_verify_secure`'s own proof. -/
+
+variable (t : ℕ)
+
+protocol duplex := sign_then_verify_secure || sign_then_verify_secure
+
+claim duplex_secure :
+  [ [ [ reg₁ : KEYREG, ro₁ : RO ], wire₁ : WIRE (M × (G × F)) ],
+    [ [ reg₂ : KEYREG, ro₂ : RO ], wire₂ : WIRE (M × (G × F)) ] ]  -[ duplex ]->
+  [ chan₁ : CHANNEL M, chan₂ : CHANNEL M ]
+
+protocol fleet := sign_then_verify_secure ^ t
+
+claim fleet_secure :
+  [ ws : [ [ reg : KEYREG, ro : RO ], wire : WIRE (M × (G × F)) ] ^ t ]  -[ fleet ]->
+  cs : [ chan : CHANNEL M ] ^ t
+
+theorem duplex_holds (h : sign_then_verify_secure.statement F G M g) : duplex_secure.statement F G M g :=
+  duplex_secure.proof F G M g h
+
+theorem fleet_holds (h : sign_then_verify_secure.statement F G M g) : (fleet_secure.statement F G M g t) :=
+  fleet_secure.proof F G M g t h
 
 end ACSchnorr
