@@ -250,7 +250,7 @@ info: strength of sign_then_verify_secure
     availability  b ↦ ↑(4 * b) * (↑(4 * b) + ↑(4 * b)) / ↑(Fintype.card F) + (↑(4 * b) + 1) / ↑(Fintype.card F) +
   √((↑(4 * b) + 1) * dlogBest F G M g (4 * b))
     under conjecture dlogBest by pollardRho: the best attack known, not a theorem (the cost model does not measure time)
-    at b = 2 ^ 30, Fintype.card = 2 ^ 256: security 2^-79 (78 bits), availability 2^-79 (78 bits), in floating point
+    at b = 2 ^ 30, Fintype.card = 2 ^ 256: security 2^-79 (79 bits), availability 2^-79 (79 bits), in floating point
 -/
 #guard_msgs in
 #strength sign_then_verify_secure in vcvQueries at b := 2 ^ 30, Fintype.card := 2 ^ 256

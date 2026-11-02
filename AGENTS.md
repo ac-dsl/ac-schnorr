@@ -81,17 +81,17 @@ leave 28 bits. Tightening either (per-port budgets; a tighter `par` overhead) ra
 
 - **F1 (ac-lang, fixed in `0f787d5`)**: `resource N := M with …` re-elaborated `M` with fresh port
   inductives, so `assumption a := M ~[a] N` did not typecheck. Faces are now aliases of `M`'s.
-- **F2 (ac-lang, open)**: a reference elaborated where a `scheme` is in use supplies a parameter
+- **F2 (ac-lang, fixed 2026-11-02, `6ab9197`)**: a reference elaborated where a `scheme` is in use supplies a parameter
   named like one of the scheme's types twice (`RO (D R : Type)`, `CHANNEL (M : Type)`); worked
-  around by naming parameters apart.
-- **F3 (ac-lang, open)**: `duplex := c || c` and `fleet := c ^ t` over a pipeline claim fail in
+  around by naming parameters apart (`CHANNEL (Msg)`, now back to `M`).
+- **F3 (ac-lang, fixed in the pipeline elaborator; `duplex`/`fleet` not yet added here)**: `duplex := c || c` and `fleet := c ^ t` over a pipeline claim fail in
   the generated proof: at `‖` the composite blockers do not close by `sysq`; at `^`, `pow_comp`
   needs the sealed composite blocker (`sign_then_verify_secure.zeta`) unfolded.
 - **F4 (ac-lang, fixed in `35532e6`)**: certificates failed for handlers that branch on an answer
   (`authenticate.bob`, the blockers `relay`/`quiet`); composite blockers' inline handlers had none.
 - **F5 (ac-classical, fixed in `6b62a44`)**: `ResPres` as a `def` was unified with every goal by
   `presWithin_toConv` (fact search in name order); now a structure.
-- **F6 (ac-lang, open)**: generated pipeline proofs take the scheme setting's unused instances
+- **F6 (ac-lang, fixed 2026-11-02, `34d0e82`)**: generated pipeline proofs take the scheme setting's unused instances
   (`linter.unusedSectionVars`).
 - **F7 (ac-lang, fixed in `2d3de49`)**: a discharge of an assumption with parameters was always
   rejected ("about other resources"); `#strength … at` could not evaluate a bound mentioning the
@@ -100,8 +100,8 @@ leave 28 bits. Tightening either (per-port budgets; a tighter `par` overhead) ra
   (here `[DecidableEq F]`) is accepted with the instance left a metavariable, and the figure is
   silently "not a number"; it should be rejected or owed, by name. Worked around by stating the
   discharge without it.
-- **F9 (ac-lang, open, cosmetic)**: `bitsOf` rounds the exponent but floors the bits:
-  "2^-79 (78 bits)" for 2^-78.99.
+- **F9 (ac-lang, fixed 2026-11-02)**: `bitsOf` floored the bits of the unrounded exponent ("2^-79 (78 bits)");
+  it now floors the exponent as printed ("2^-79 (79 bits)").
 - **F10 (VCVio)**: VCVio's identical-until-bad needs the program and the simulation in one uniform
   spec; games answering an interface need the ported version (`ACClassical.VCVio.Game`).
 - **F12 (ac-classical, open)**: `split_state` splits only non-recursive registers, so a step that
@@ -116,7 +116,7 @@ leave 28 bits. Tightening either (per-port budgets; a tighter `par` overhead) ra
   obligations are computed once, `fuse_q` abstracts its line's proofs (`../ac-lang/plans/cheap-proofs.md`).
   Left: `init_inv`'s `simp` (~50k, mathematics: a targeted-lemma proof of that bullet would cut it) and the
   bullets.
-- **F15 (ac-lang, cosmetic)**: `resource` and `strength` commands take no docstring.
+- **F15 (ac-lang, fixed 2026-11-02)**: `resource` and `strength` commands take a docstring.
 - **F11 (ac-lang, open)**: `Eff.lazy`/`Eff.route` compute only on `Eff`'s constructors, and on
   the monad's `pure` only by `rfl` lemmas (`lazy_pure_monad`, `route_pure_monad`, here). Algorithms
   written with `do` (`bind`, `<$>`) block the couplings' `fused_step`; ac-lang should have `@[simp]`
