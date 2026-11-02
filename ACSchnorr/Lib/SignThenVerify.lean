@@ -25,7 +25,6 @@ model ACClassical.KlPMF
 variable (F G M : Type) [Field F] [Fintype F] [DecidableEq F] [AddCommGroup G] [Module F G]
   [DecidableEq G] [DecidableEq M] (g : G)
 
-set_option linter.unusedSectionVars false  -- generated proofs take the setting's instances (ac-lang)
 
 protocol sig_scheme where
   assumes reg : KEYREG
