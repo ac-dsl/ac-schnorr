@@ -12,8 +12,10 @@ Pointcheval–Stern (`Schnorr.signature_euf_cma`) turns any such forger into a D
 
 where **`dlogBest q`** is a *defined* quantity: the best DLog advantage of Schnorr's reduction,
 applied to forgers within `q`. Nothing here assumes it small. In a cost model that cannot measure
-time it is not (a reduction may compute logarithms in Lean, for free), so it is left as it is, and
-bits are read **under a conjecture** (`pollard_rho`): the best attack known, Pollard's rho, given
+time it is not (a reduction may compute logarithms in Lean, for free), so it is left as it is.
+`dlogBest_le` (`ACSchnorr.DLogAssumption`) ties it to the specification's own `dlog`: it is at most
+any bound on telling `DLOG` from `DLOGIDEAL` within two questions. Bits are read **under a
+conjecture** (`pollard_rho`): the best attack known, Pollard's rho, given
 the reduction's work — about twice the forger's queries — succeeds with probability about
 `(2q + 2)² / |F|`. That estimate enters only the display (`@[conjecture]`).
 -/

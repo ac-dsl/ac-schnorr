@@ -66,6 +66,10 @@ Standard axioms throughout. The chain, every step a theorem:
   (`advantage_le`); `dlogBest q`, the reduction's best DLog advantage within `q`, *defined*
   (a supremum); `euf_vcv`, the discharge; `pollardRho`, the `@[conjecture]` estimate
   `(2q+2)²/|F|` — display only; `sign_then_verify_strong`, the strength with the statement proved.
+- `DLogAssumption.lean` (2026-11-02): `dlogBest_le`, standard axioms: the reduction is the two-question
+  distinguisher `dlogProg` of `DLOG`/`DLOGIDEAL` (`dist_dlogProg`: its distance is `Pr[dlogExp]`), so a bound
+  `B` on `dist D DLOG DLOGIDEAL` for `D ∈ vcvQueries.cls 2` bounds `dlogBest q` for every `q`, given `· • g`
+  bijective. Links the defined quantity to the spec's `dlog` assumption (AC_Schnorr's `eps_dlog_eq`).
 
 The factor `4` in `4 * b` is ac-lang's coarse `par` overhead (alice and bob ask 2 each; `par`
 multiplies), and Pointcheval–Stern's square root is the textbook loss: both are why 2^64 queries
@@ -73,8 +77,6 @@ leave 28 bits. Tightening either (per-port budgets; a tighter `par` overhead) ra
 
 ## Pending
 
-- `dlogBest` against the spec's own `dlog` assumption (`eps_dlog` at the reduction's distinguisher,
-  as AC_Schnorr's `eps_dlog_eq`): it is defined from VCVio's `dlogExp`, equivalent but not linked.
 
 ## Findings (routed as noted)
 
