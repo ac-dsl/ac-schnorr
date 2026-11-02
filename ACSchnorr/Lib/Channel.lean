@@ -4,9 +4,7 @@
 An insecure wire (`WIRE`): Eve reads everything on it and decides what reaches Bob. An authenticated
 channel (`CHANNEL`): Eve sees every message and decides what Bob receives, and when, but Bob
 receives a message only if Alice sent it. Their blocking converters say what nobody attacking
-means: everything goes through, in order. Ported from AC_DSL's library. (Parameters are named
-apart from the signature scheme's types, `T` and `Msg`: a reference elaborated where a scheme is in
-use supplies a parameter named like one of its types twice.)
+means: everything goes through, in order. Ported from AC_DSL's library.
 -/
 import ACLang
 import ACClassical.KlPMF
@@ -53,18 +51,18 @@ blocking relay (T : Type) for E of WIRE T :=
     n := n + 1
     reply out.Done
 
-resource CHANNEL (Msg : Type) where
+resource CHANNEL (M : Type) where
   -- An authenticated channel, for any number of messages. Eve sees every message Alice sends and
   -- decides what Bob receives, and when: any message, any number of times, in any order, or a
   -- dud. Bob receives a message only if Alice has sent it by the time he receives it.
-  interface A : Send Msg => Sent
-  interface B : Receive => Got (Option Msg)
+  interface A : Send M => Sent
+  interface B : Receive => Got (Option M)
   interface E
-    Read        => Messages (List Msg)  -- everything Alice has sent, in order
-    Deliver Msg => Done                 -- hand Bob this message
+    Read        => Messages (List M)  -- everything Alice has sent, in order
+    Deliver M => Done                 -- hand Bob this message
     Dud         => Done                 -- hand Bob nothing
-  state sent  : List Msg          := []
-  state inbox : List (Option Msg) := []
+  state sent  : List M          := []
+  state inbox : List (Option M) := []
   rule send:    on A.Send m do sent := sent push m
                                reply A.Sent
   rule read:    on E.Read do reply E.Messages sent
@@ -83,7 +81,7 @@ resource CHANNEL (Msg : Type) where
        reply B.Got (some m)
 
 -- Nobody attacking: each `Flush` hands Bob the next message Alice sent.
-blocking quiet (Msg : Type) for E of CHANNEL Msg :=
+blocking quiet (M : Type) for E of CHANNEL M :=
   interface out : Flush => Done
   state n : Nat := 0
   on out.Flush =>
