@@ -84,10 +84,10 @@ theorem auth_avail_world :
     ≈ (CHANNEL M).comp (AC.Converter.parR _ (quiet M)) := by
   couple_inv (avκ F G M) on (AvInv F G M g) from ((0, [], [], (0, 0), [], empty, ()) : AvSt F G M) [SIG, WIRE, CHANNEL, authenticate, authenticate_secure, idle_sig, relay, quiet] with n w ib k sg t
   · exact ⟨by simp, by simp, by simp, by simp⟩
-  · intro _ _ _ _ _ _ _ x y hxy; rintro rfl rfl rfl rfl rfl rfl rfl
-    have hxy := (PMF.mem_support_iff _ _).2 hxy
-    simp [keygen] at hxy
-    obtain ⟨rfl, -⟩ := hxy
+  · -- the key pair is `(sk • g, sk)`
+    rintro _ x hx rfl
+    simp [keygen] at hx
+    obtain ⟨_, rfl⟩ := hx
     simp
   · -- Send
     rintro ⟨hk, hw, hv, hi⟩
@@ -126,7 +126,7 @@ theorem auth_avail_world :
       simpa using ⟨hk, hw, fun a b c h => hv _ h, fun a b c h => by
         rcases h with h | h
         exacts [hi _ h, h ▸ hp]⟩
-  · simp [keygen, avκ, Function.comp_def]
+  · simp [keygen]
   · -- Send: the draws are not seen
     intro _; exact PMF.bind_const _ _
   · -- Receive: a pair from the wire verifies, its message was signed
@@ -371,7 +371,7 @@ theorem ideal_mid :
     rw [toPMF_interp_lazy, PMF.support_map] at ha
     obtain ⟨a, -, rfl⟩ := ha
     split at ha1 <;> fused_simp_at ha1 [CHANNEL.handler.eq_def] <;> (subst ha1; simpa using h)
-  · simp [κI, signs, Lazy.lrun, PMF.map, Function.comp_def]
+  · simp [signs, Lazy.lrun]
   · -- Send: the new message is signed last, in either world
     rename_i q; intro h
     rw [List.drop_append_of_le_length h, signs_append]

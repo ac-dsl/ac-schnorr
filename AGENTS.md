@@ -56,8 +56,8 @@ Standard axioms throughout. The chain, every step a theorem:
   run by any handler is the same computation).
 - `Proofs/Authenticate.lean`: **`authenticate_secure` proved** (`authenticate_holds`, 2026-10-24).
   Availability: `couple_inv` (ac-classical) on an invariant (every pair on the wire verifies against
-  the table, Bob's inbox holds wire pairs), 135k heartbeats (was 192k; ~50k of it `init_inv`'s default
-  `simp` on the key generation, ~72k the bullets below; `real_mid` 65k -> 46k, `ideal_mid` 54k -> 47k). Security: AC_DSL's two hybrids through `MID`, an ac-lang resource relabelled
+  the table, Bob's inbox holds wire pairs), 85k heartbeats (was 192k, 135k on 2026-10-31; `couple_inv`'s preparation goals are now computed
+  by `fused_simp` with the support lemmas, not by default `simp`: -50k; the bullets below are ~40k; `real_mid` 65k -> 46k, `ideal_mid` 54k -> 47k). Security: AC_DSL's two hybrids through `MID`, an ac-lang resource relabelled
   onto the worlds' face (`midR`): the real world is `MID` with the pending verdicts drawn (`κR`,
   65k), the ideal world `MID` with the unshown signatures drawn (`κI` on `|shown| ≤ |sent|`, 54k);
   every step is `comm_lazy_apply` or computation. ~400 lines with the invariant lemmas (AC_DSL: 654).
@@ -111,10 +111,10 @@ leave 28 bits. Tightening either (per-port budgets; a tighter `par` overhead) ra
   lemmas in `Proofs/Lazy.lean` take the instances as variables. Same class as ac-otp's L4?
 - **F14 (ac-classical, performance, mitigated 2026-10-31)**: `couple_inv` on the blocked availability
   world (SIG, WIRE, alice, bob, idle_sig, relay, zeta, CHANNEL, quiet) cost 129k heartbeats before any
-  port was proved, 192k in all. Now 135k: `split_state` searches each subterm once, the two step
+  port was proved, 192k in all. 135k on 2026-10-31: `split_state` searches each subterm once, the two step
   obligations are computed once, `fuse_q` abstracts its line's proofs (`../ac-lang/plans/cheap-proofs.md`).
-  Left: `init_inv`'s `simp` (~50k, mathematics: a targeted-lemma proof of that bullet would cut it) and the
-  bullets.
+  2026-11-02: 85k (`init_inv`'s default `simp` replaced by `fused_simp`; it was the tactic's, not the author's);
+  what is left is the fusion (~25k) and the author's bullets.
 - **F15 (ac-lang, fixed 2026-11-02)**: `resource` and `strength` commands take a docstring.
 - **F11 (ac-lang, open)**: `Eff.lazy`/`Eff.route` compute only on `Eff`'s constructors, and on
   the monad's `pure` only by `rfl` lemmas (`lazy_pure_monad`, `route_pure_monad`, here). Algorithms
