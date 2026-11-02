@@ -32,9 +32,9 @@ hypothesis (both steps proved, `euf` discharged; `#budget`: 2 of 2 proved), and 
 `#guard_msgs`:
 
     #strength sign_then_verify_secure in vcvQueries at b := 2 ^ 64, Fintype.card := 2 ^ 256
-      security  b ↦ 4b·8b/|F| + (4b+1)/|F| + √((4b+1)·dlogBest (4b))
+      security  b ↦ 2b·4b/|F| + (2b+1)/|F| + √((2b+1)·dlogBest (2b))
       under conjecture dlogBest by pollardRho …
-      at b = 2^64: security 2^-28 (28 bits)        (2^30 queries: 2^-79)
+      at b = 2^64: security 2^-29.50 (29 bits)     (2^30 queries: 2^-80.50)
 
 Standard axioms throughout. The chain, every step a theorem:
 - `ACSchnorr/Lib/*`, `Algorithms`, `Specs`: the library over Schnorr's setting and the DLog pair.
@@ -71,9 +71,9 @@ Standard axioms throughout. The chain, every step a theorem:
   `B` on `dist D DLOG DLOGIDEAL` for `D ∈ vcvQueries.cls 2` bounds `dlogBest q` for every `q`, given `· • g`
   bijective. Links the defined quantity to the spec's `dlog` assumption (AC_Schnorr's `eps_dlog_eq`).
 
-The factor `4` in `4 * b` is ac-lang's coarse `par` overhead (alice and bob ask 2 each; `par`
-multiplies), and Pointcheval–Stern's square root is the textbook loss: both are why 2^64 queries
-leave 28 bits. Tightening either (per-port budgets; a tighter `par` overhead) raises the figure.
+The factor `2` in `2 * b` is alice and bob asking 2 each (2026-11-02: `par` is exact, `max`, not the product of
+`parL` and `parR`; it was `4 * b`, 28 bits at 2^64 queries). Pointcheval–Stern's square root is the textbook loss.
+Per-port budgets (`q_H`, `q_S` apart) would raise the figure a little more: `../ac-lang/plans/c1-per-port-budgets.md`.
 
 ## Pending
 

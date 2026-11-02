@@ -234,12 +234,12 @@ strength sign_then_verify_secure in vcvQueries
 /--
 info: strength of sign_then_verify_secure
   in vcvQueries
-    security      b ↦ ↑(4 * b) * (↑(4 * b) + ↑(4 * b)) / ↑(Fintype.card F) + (↑(4 * b) + 1) / ↑(Fintype.card F) +
-  √((↑(4 * b) + 1) * dlogBest F G M g (4 * b))
-    availability  b ↦ ↑(4 * b) * (↑(4 * b) + ↑(4 * b)) / ↑(Fintype.card F) + (↑(4 * b) + 1) / ↑(Fintype.card F) +
-  √((↑(4 * b) + 1) * dlogBest F G M g (4 * b))
+    security      b ↦ ↑(2 * b) * (↑(2 * b) + ↑(2 * b)) / ↑(Fintype.card F) + (↑(2 * b) + 1) / ↑(Fintype.card F) +
+  √((↑(2 * b) + 1) * dlogBest F G M g (2 * b))
+    availability  b ↦ ↑(2 * b) * (↑(2 * b) + ↑(2 * b)) / ↑(Fintype.card F) + (↑(2 * b) + 1) / ↑(Fintype.card F) +
+  √((↑(2 * b) + 1) * dlogBest F G M g (2 * b))
     under conjecture dlogBest by pollardRho: the best attack known, not a theorem (the cost model does not measure time)
-    at b = 2 ^ 64, Fintype.card = 2 ^ 256: security 2^-28 (28 bits), availability 2^-28 (28 bits), in floating point
+    at b = 2 ^ 64, Fintype.card = 2 ^ 256: security 2^-29.50 (29 bits), availability 2^-29.50 (29 bits), in floating point
 -/
 #guard_msgs in
 #strength sign_then_verify_secure in vcvQueries at b := 2 ^ 64, Fintype.card := 2 ^ 256
@@ -247,12 +247,12 @@ info: strength of sign_then_verify_secure
 /--
 info: strength of sign_then_verify_secure
   in vcvQueries
-    security      b ↦ ↑(4 * b) * (↑(4 * b) + ↑(4 * b)) / ↑(Fintype.card F) + (↑(4 * b) + 1) / ↑(Fintype.card F) +
-  √((↑(4 * b) + 1) * dlogBest F G M g (4 * b))
-    availability  b ↦ ↑(4 * b) * (↑(4 * b) + ↑(4 * b)) / ↑(Fintype.card F) + (↑(4 * b) + 1) / ↑(Fintype.card F) +
-  √((↑(4 * b) + 1) * dlogBest F G M g (4 * b))
+    security      b ↦ ↑(2 * b) * (↑(2 * b) + ↑(2 * b)) / ↑(Fintype.card F) + (↑(2 * b) + 1) / ↑(Fintype.card F) +
+  √((↑(2 * b) + 1) * dlogBest F G M g (2 * b))
+    availability  b ↦ ↑(2 * b) * (↑(2 * b) + ↑(2 * b)) / ↑(Fintype.card F) + (↑(2 * b) + 1) / ↑(Fintype.card F) +
+  √((↑(2 * b) + 1) * dlogBest F G M g (2 * b))
     under conjecture dlogBest by pollardRho: the best attack known, not a theorem (the cost model does not measure time)
-    at b = 2 ^ 30, Fintype.card = 2 ^ 256: security 2^-79 (79 bits), availability 2^-79 (79 bits), in floating point
+    at b = 2 ^ 30, Fintype.card = 2 ^ 256: security 2^-80.50 (80 bits), availability 2^-80.50 (80 bits), in floating point
 -/
 #guard_msgs in
 #strength sign_then_verify_secure in vcvQueries at b := 2 ^ 30, Fintype.card := 2 ^ 256
