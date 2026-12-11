@@ -4,6 +4,9 @@ For agents picking up work on the AC stack. The working rules for every package 
 `../ac-core/AGENTS.md` (§ Working on the stack); read them first. This repo ports `../AC_Schnorr`
 (reference only) onto ac-core/ac-lang/ac-classical, and is the second example after `../ac-otp`.
 
+`../ac-lang/plans/` was dropped in ac-lang's `89bc91c`; a plan named below is read there with
+`git show 89bc91c~1:plans/X.md`.
+
 ## Goal
 
 `#strength sign_then_verify_secure in vcvQueries at …` shows **bits of security** in the infoview,
