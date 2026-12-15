@@ -14,7 +14,7 @@ Two steps, and the pipeline they make (ported from AC_DSL's library):
 import ACSchnorr.Lib.Signature
 import ACSchnorr.Lib.Channel
 
-open AcSpec
+open AcSpec ACStd
 
 noncomputable section
 

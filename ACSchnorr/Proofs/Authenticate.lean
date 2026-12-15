@@ -19,7 +19,7 @@ signatures drawn (`κI`), each a coupling whose equations are lazy sampling comm
 import ACSchnorr.Proofs.SigScheme
 import ACSchnorr.Proofs.Lazy
 
-open AcSpec ACLang ACClassical.KlPMF
+open AcSpec ACLang ACStd ACClassical.KlPMF
 
 noncomputable section
 
@@ -79,10 +79,10 @@ noncomputable def avκ (v : AvSt F G M) : PMF (ℕ × List M × List (Option M) 
 /-- **Availability, as worlds**: with nobody attacking, the real world is the channel delivering in
 order. -/
 theorem auth_avail_world :
-    (((SIG F G M g).pair (WIRE (M × G × F))).comp ((authenticate F G M).parL _)).comp
-      (AC.Converter.parR _ (((idle_sig F G M).par (relay (M × G × F))).comp (authenticate_secure.zeta F G M)))
-    ≈ (CHANNEL M).comp (AC.Converter.parR _ (quiet M)) := by
-  couple_inv (avκ F G M) on (AvInv F G M g) from ((0, [], [], (0, 0), [], empty, ()) : AvSt F G M) [SIG, WIRE, CHANNEL, authenticate, authenticate_secure, idle_sig, relay, quiet] with n w ib k sg t
+    (((SIG F G M g).pair (WIRE (C := ACClassical.KlPMF) (M × G × F))).comp ((authenticate F G M).parL _)).comp
+      (AC.Converter.parR _ (((idle_sig F G M).par (relayWire (C := ACClassical.KlPMF) (M × G × F))).comp (authenticate_secure.zeta F G M)))
+    ≈ (CHANNEL (C := ACClassical.KlPMF) M).comp (AC.Converter.parR _ (quietChannel (C := ACClassical.KlPMF) M)) := by
+  couple_inv (avκ F G M) on (AvInv F G M g) from ((0, [], [], (0, 0), [], empty, ()) : AvSt F G M) [SIG, WIRE, CHANNEL, authenticate, authenticate_secure, idle_sig, relayWire, quietChannel] with n w ib k sg t
   · exact ⟨by simp, by simp, by simp, by simp⟩
   · -- the key pair is `(sk • g, sk)`
     rintro _ x hx rfl

@@ -49,7 +49,7 @@ model cannot say*.
 
 | | Files |
 |---|---|
-| **Specification** | `Lib/Signature.lean` (keys, random oracle, `SIG`, the games), `Lib/Channel.lean` (`WIRE`, `CHANNEL`), `Lib/SignThenVerify.lean` (the protocols and claims), `Algorithms.lean` (Schnorr's code), `Specs.lean` (the DLog assumption; the channel twice and `t` times) |
+| **Specification** | `Lib/Signature.lean` (keys, random oracle, `SIG`, the games), `Lib/Channel.lean` (re-exports `ACStd.{WIRE, CHANNEL}`), `Lib/SignThenVerify.lean` (the protocols and claims), `Algorithms.lean` (Schnorr's code), `Specs.lean` (the DLog assumption; the channel twice and `t` times) |
 | **Proofs** | `Proofs/SigScheme.lean` (`sig_scheme_holds`), `Proofs/Authenticate.lean` (`authenticate_holds`), `Proofs/Lazy.lean` (lazy sampling commutes) |
 | **The computational bound** | `VCVio/Games.lean`, `VCVio/Unforgeable.lean` (forging is VCVio's EUF-CMA), `DLogAssumption.lean`, `Strength.lean` (`sign_then_verify_strong`, the headline) |
 
@@ -58,8 +58,11 @@ All under `ACSchnorr/`; `ACSchnorr.lean` has the module map.
 ## Building
 
 ```
-./build.sh        # diagnostics only
+./build.sh        # fetches Mathlib's cache on first run, shows only diagnostics
 ```
+
+If you run `lake build` directly or open the repository in an editor before building, run
+`lake exe cache get` first so Lake does not compile Mathlib from source.
 
 ## Where it sits
 

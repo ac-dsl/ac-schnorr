@@ -264,10 +264,10 @@ info: budget of sign_then_verify_secure
     sig_scheme_secure     D ↦ eps F G M (D ↩ sig_scheme_secure.rho F G M), available within D ↦ eps F G M (D ↩ sig_scheme_secure.rhoA F G M)   [euf]   proved   sig_scheme_holds
     authenticate_secure   exact                                                                                                                        proved   authenticate_holds
   total
-    security      D ↦ eps F G M (D ↩ (authenticate F G M ‖ id) ↩ (WIRE (M ×
+    security      D ↦ eps F G M (D ↩ (authenticate F G M ‖ id) ↩ (ACStd.WIRE (M ×
      G × F) ; id ‖ id) ↩ sig_scheme_secure.rho F G M) + 0
-    availability  D ↦ eps F G M (D ↩ (authenticate F G M ‖ id) ↩ (id ‖ authenticate_secure.zeta F G M) ↩ (WIRE (M ×
-     G × F) ; id ‖ id ; id ‖ relay (M × G × F)) ↩ sig_scheme_secure.rhoA F G M) + 0
+    availability  D ↦ eps F G M (D ↩ (authenticate F G M ‖ id) ↩ (id ‖ authenticate_secure.zeta F G M) ↩ (ACStd.WIRE (M ×
+     G × F) ; id ‖ id ; id ‖ ACStd.relayWire (M × G × F)) ↩ sig_scheme_secure.rhoA F G M) + 0
   1 assumption over 2 steps; 2 of 2 proved; no side condition
   assumptions
     euf   eps   Lib.Signature   discharged by euf_vcv

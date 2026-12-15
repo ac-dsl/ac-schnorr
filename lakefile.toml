@@ -1,12 +1,16 @@
 name = "ACSchnorr"
+version = "0.1.0"
 defaultTargets = ["ACSchnorr"]
 
 # Local development: share ac-core's built dependencies (Mathlib, VCVio) instead of rebuilding them.
 packagesDir = "../ac-core/.lake/packages"
 
-# Schnorr signatures in ac-lang, on the classical model and its VCVio cost model: the second example
-# of the stack, after ../ac-otp. The spec library it needs (keys, oracle, signatures, wire, channel)
-# is here until a second example needs it.
+# Standard model-generic resources (`WIRE`, `CHANNEL`, …).
+[[require]]
+name = "ACStd"
+path = "../ac-std"
+
+# Schnorr signatures in ac-lang, on the classical model and its VCVio cost model.
 [[require]]
 name = "ACClassical"
 path = "../ac-classical"

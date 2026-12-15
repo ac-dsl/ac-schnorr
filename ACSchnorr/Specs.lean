@@ -14,7 +14,7 @@ How strong the channel is, in bits, is `ACSchnorr.Strength`.
 -/
 import ACSchnorr.Lib.SignThenVerify
 
-open AcSpec
+open AcSpec ACStd
 
 noncomputable section
 
